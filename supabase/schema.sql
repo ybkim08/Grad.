@@ -76,7 +76,7 @@ begin
     insert into admin_attempts default values;
     return json_build_object('ok', false, 'error', '비밀번호가 올바르지 않습니다.');
   end if;
-  delete from admin_attempts;
+  delete from admin_attempts where true;
   return json_build_object('ok', true,
     'sizes', json_build_array('XXS','XS','S','M','L','XL','2XL','3XL','4XL'),
     'rows', coalesce((

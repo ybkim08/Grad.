@@ -36,5 +36,5 @@
 - 관리자 비밀번호를 10분 안에 10번 틀리면 10분간 잠깁니다.
 - 비밀번호 변경: SQL Editor에서
   `update admin_config set pw_hash = extensions.crypt('새비밀번호', extensions.gen_salt('bf'));`
-- 응답 초기화: `delete from responses;`
+- 응답 초기화: `delete from responses where true;`
 - Supabase 무료 프로젝트는 일주일간 사용이 없으면 일시 정지됩니다. 조사 기간 중에는 문제없고, 정지되면 대시보드에서 Restore를 누르면 됩니다.
