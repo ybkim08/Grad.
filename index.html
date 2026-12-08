@@ -88,7 +88,7 @@ const SIZES=[["XXS","139-146",98,37,48.5],["XS","147-154",105,36.5,52],["S","155
 const $=id=>document.getElementById(id);
 const cls=$('cls'),num=$('num'),who=$('who'),go=$('go'),msg=$('msg');
 let found=null,seq=0,timer;
-const api=body=>fetch(window.API_URL,{method:'POST',body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('서버 응답 오류 ('+r.status+')');return r.json()});
+const rpc=(fn,args)=>fetch(window.SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:window.SUPABASE_KEY},body:JSON.stringify(args)}).then(r=>{if(!r.ok)throw new Error('서버 응답 오류 ('+r.status+')');return r.json()});
 
 $('sizes').innerHTML=SIZES.map(s=>`<label class="sz"><input type="radio" name="size" value="${s[0]}"><span><strong>${s[0]}</strong><em>키 ${s[1]}</em></span></label>`).join('');
 $('chart').innerHTML=SIZES.map(s=>`<tr data-s="${s[0]}"><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td>${s[4]}</td></tr>`).join('');
@@ -104,9 +104,8 @@ function lookup(){
   if(c<1||c>10){show('bad','반은 1~10 사이로 입력하세요.');return}
   show('','이름을 찾는 중…');
   const my=++seq;
-  api({action:'lookup',cls:c,num:n}).then(r=>{
+  rpc('lookup_student',{p_cls:c,p_num:n}).then(r=>{
     if(my!==seq)return;
-    if(r.error)throw new Error(r.error);
     if(!r.ok){show('bad',`${c}반 ${n}번 학생이 명렬표에 없습니다.<br>반과 번호를 다시 확인하세요.`);return}
     found={c,n,name:r.name};
     const nm=document.createElement('span');nm.className='nm';nm.textContent=r.name;
@@ -121,7 +120,7 @@ $('f').addEventListener('submit',e=>{
   e.preventDefault();
   if(!found||!size())return;
   go.disabled=true;go.textContent='제출 중…';msg.className='msg';msg.textContent='';
-  api({action:'submit',cls:found.c,num:found.n,size:size()}).then(r=>{
+  rpc('submit_size',{p_cls:found.c,p_num:found.n,p_size:size()}).then(r=>{
     if(!r.ok)throw new Error(r.error||'제출에 실패했습니다.');
     $('dName').textContent=`${found.c}반 ${found.n}번 ${r.name}`;
     $('dSize').textContent=r.size;
