@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>졸업가운 사이즈 조사 · 관리자</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#16211d;--mute:#5d6b66;--line:#dce3e0;--main:#1e5a48;--mint:#bfe8d9;--soft:#e8f5ef;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+header{background:var(--main);color:#fff;padding:22px max(4vw,16px)}
+header h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.2}
+header small{opacity:.8}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+.card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(20,40,30,.07);margin-bottom:16px}
+.login{max-width:380px;margin:40px auto}
+.login label{font-size:14px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+input:focus,select:focus{outline:none;border-color:var(--main)}
+.login input{width:100%;margin:6px 0 12px;font-size:20px;text-align:center;letter-spacing:.2em}
+button{font:inherit;font-weight:700;padding:10px 16px;border:0;border-radius:10px;background:var(--main);color:#fff;cursor:pointer;min-height:44px}
+button.ghost{background:transparent;color:var(--main);border:2px solid var(--main)}
+button:disabled{opacity:.5;cursor:wait}
+.login button{width:100%}
+.err{color:var(--err);font-size:14px;min-height:20px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.bars{display:grid;gap:6px;margin-top:4px}
+.bar{display:grid;grid-template-columns:44px 1fr 48px;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:18px;border-radius:4px;background:var(--main);min-width:2px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools .sp{flex:1}
+h2{font-size:17px;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{background:var(--mint);font-weight:500;position:sticky;top:0}
+td.nm{text-align:left}
+tr.miss td{color:var(--mute)}
+tr.miss td.sz{color:var(--err);font-weight:500}
+td.sz{font-weight:700}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:14px}
+.cls div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.cls b{font-variant-numeric:tabular-nums}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1714;--card:#18231f;--ink:#e7efec;--mute:#9fb0aa;--line:#2c3a35;--main:#3f9c7d;--mint:#24493d;--soft:#1d2d27}input,select{background:#101a16}}
+</style>
+</head>
+<body>
+<header><small>2026학년도 3학년</small><h1>졸업가운 사이즈 조사 · 관리자</h1></header>
+<main>
+  <form id="login" class="card login">
+    <label for="pw">관리자 비밀번호</label>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="current-password">
+    <button id="loginBtn" type="submit">확인</button>
+    <div id="lerr" class="err"></div>
+  </form>
+
+  <div id="app" hidden>
+    <div class="card stats">
+      <div class="stat"><b id="sDone">0</b><span>응답 완료</span></div>
+      <div class="stat"><b id="sMiss">0</b><span>미응답</span></div>
+      <div class="stat"><b id="sAll">0</b><span>전체 인원</span></div>
+      <div class="stat"><b id="sRate">0%</b><span>응답률</span></div>
+    </div>
+    <div class="card">
+      <h2>사이즈별 수량</h2>
+      <div id="bars" class="bars"></div>
+    </div>
+    <div class="card">
+      <h2>반별 응답 현황</h2>
+      <div id="cls" class="cls"></div>
+    </div>
+    <div class="card">
+      <div class="tools">
+        <select id="fCls" aria-label="반 선택"><option value="">전체 반</option></select>
+        <select id="fState" aria-label="응답 여부"><option value="">전체</option><option value="done">응답 완료</option><option value="miss">미응답</option></select>
+        <span class="sp"></span>
+        <button id="reload" class="ghost" type="button">새로고침</button>
+        <button id="xlsx" type="button">엑셀 다운로드</button>
+      </div>
+      <div class="scroll">
+        <table><thead><tr><th>반</th><th>번호</th><th>이름</th><th>사이즈</th><th>응답시각</th></tr></thead><tbody id="tb"></tbody></table>
+      </div>
+      <div id="aerr" class="err"></div>
+    </div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows=[],sizes=[],pw='';
+const api=body=>fetch(window.API_URL,{method:'POST',body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('서버 응답 오류 ('+r.status+')');return r.json()});
+
+function load(){
+  $('reload').disabled=true;$('aerr').textContent='';
+  return api({action:'results',password:pw}).then(r=>{
+    if(!r.ok)throw new Error(r.error||'불러오기 실패');
+    rows=r.rows;sizes=r.sizes;render();return r;
+  }).finally(()=>{$('reload').disabled=false});
+}
+
+function render(){
+  const done=rows.filter(r=>r.size);
+  $('sDone').textContent=done.length;$('sMiss').textContent=rows.length-done.length;$('sAll').textContent=rows.length;
+  $('sRate').textContent=rows.length?Math.round(done.length/rows.length*100)+'%':'0%';
+  const cnt=Object.fromEntries(sizes.map(s=>[s,0]));done.forEach(r=>{cnt[r.size]=(cnt[r.size]||0)+1});
+  const max=Math.max(1,...Object.values(cnt));
+  $('bars').innerHTML=sizes.map(s=>`<div class="bar"><span>${esc(s)}</span><i style="width:${cnt[s]/max*100}%"></i><em>${cnt[s]}벌</em></div>`).join('');
+  const classes=[...new Set(rows.map(r=>r.cls))];
+  $('cls').innerHTML=classes.map(c=>{const a=rows.filter(r=>r.cls===c);const d=a.filter(r=>r.size).length;return `<div>${c}반 <b>${d}/${a.length}</b>${d<a.length?' · 미응답 '+(a.length-d):' · 완료'}</div>`}).join('');
+  const sel=$('fCls'),cur=sel.value;
+  sel.innerHTML='<option value="">전체 반</option>'+classes.map(c=>`<option value="${c}">${c}반</option>`).join('');sel.value=cur;
+  table();
+}
+
+function table(){
+  const c=$('fCls').value,st=$('fState').value;
+  const list=rows.filter(r=>(!c||r.cls==c)&&(!st||(st==='done'?r.size:!r.size)));
+  $('tb').innerHTML=list.map(r=>`<tr class="${r.size?'':'miss'}"><td>${esc(r.cls)}</td><td>${esc(r.num)}</td><td class="nm">${esc(r.name)}</td><td class="sz">${r.size?esc(r.size):'미응답'}</td><td>${esc(r.time)}</td></tr>`).join('')||'<tr><td colspan="5">표시할 학생이 없습니다.</td></tr>';
+}
+
+$('login').addEventListener('submit',e=>{
+  e.preventDefault();
+  pw=$('pw').value.trim();$('lerr').textContent='';$('loginBtn').disabled=true;
+  load().then(()=>{$('login').hidden=true;$('app').hidden=false})
+    .catch(err=>{$('lerr').textContent=err.message})
+    .finally(()=>{$('loginBtn').disabled=false});
+});
+$('reload').addEventListener('click',()=>load().catch(err=>{$('aerr').textContent=err.message}));
+$('fCls').addEventListener('change',table);$('fState').addEventListener('change',table);
+
+$('xlsx').addEventListener('click',()=>{
+  if(!window.XLSX){$('aerr').textContent='엑셀 라이브러리를 불러오지 못했습니다.';return}
+  const wb=XLSX.utils.book_new();
+  const all=[['반','번호','이름','사이즈','응답시각'],...rows.map(r=>[r.cls,r.num,r.name,r.size||'미응답',r.time])];
+  const ws=XLSX.utils.aoa_to_sheet(all);ws['!cols']=[{wch:5},{wch:6},{wch:10},{wch:8},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws,'응답결과');
+  const done=rows.filter(r=>r.size);
+  const sum=[['사이즈','수량'],...sizes.map(s=>[s,done.filter(r=>r.size===s).length]),['합계',done.length],[],['반','응답','전체','미응답'],
+    ...[...new Set(rows.map(r=>r.cls))].map(c=>{const a=rows.filter(r=>r.cls===c),d=a.filter(r=>r.size).length;return[c+'반',d,a.length,a.length-d]})];
+  const ws2=XLSX.utils.aoa_to_sheet(sum);ws2['!cols']=[{wch:8},{wch:8},{wch:8},{wch:8}];
+  XLSX.utils.book_append_sheet(wb,ws2,'집계');
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  XLSX.writeFile(wb,`졸업가운_사이즈_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.xlsx`);
+});
+}
+</script>
+</body>
+</html>

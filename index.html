@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>졸업가운 사이즈 조사</title>
+<meta name="description" content="3학년 졸업가운 사이즈 조사">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#16211d;--mute:#5d6b66;--line:#dce3e0;--main:#1e5a48;--mint:#bfe8d9;--soft:#e8f5ef;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+header{background:var(--main);color:#fff;padding:32px 20px 72px;text-align:center}
+header small{display:block;opacity:.8;font-size:14px}
+header h1{margin:6px 0 0;font-size:clamp(26px,6vw,36px);line-height:1.15;font-weight:900}
+main{max-width:560px;margin:-48px auto 40px;padding:0 16px}
+.card{background:var(--card);border-radius:18px;padding:24px 20px;box-shadow:0 6px 24px rgba(20,40,30,.08);margin-bottom:16px}
+h2{margin:0 0 14px;font-size:18px}
+h2 b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--main);color:#fff;font-size:14px;margin-right:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:14px;color:var(--mute);font-weight:500}
+input{width:100%;margin-top:4px;font:inherit;font-size:22px;font-weight:700;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-align:center}
+input:focus{outline:none;border-color:var(--main)}
+.who{margin-top:16px;min-height:76px;border-radius:12px;background:var(--soft);display:grid;place-items:center;text-align:center;padding:12px;color:var(--mute);font-size:15px}
+.who.ok{background:var(--mint);color:var(--ink)}
+.who.bad{background:#fdecea;color:var(--err)}
+.who .nm{font-size:28px;font-weight:900;line-height:1.2;display:block}
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sz{position:relative}
+.sz input{position:absolute;opacity:0;pointer-events:none}
+.sz span{display:block;border:2px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;min-height:64px}
+.sz strong{display:block;font-size:20px;line-height:1.2}
+.sz em{font-style:normal;font-size:13px;color:var(--mute)}
+.sz input:checked+span{border-color:var(--main);background:var(--main);color:#fff}
+.sz input:checked+span em{color:#d6efe5}
+.sz input:focus-visible+span{outline:3px solid var(--mint)}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer;color:var(--main);font-weight:700;padding:6px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+th,td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--mint);font-weight:500}
+tr.on td{background:var(--soft);font-weight:700}
+button{width:100%;font:inherit;font-size:18px;font-weight:700;padding:16px;border:0;border-radius:14px;background:var(--main);color:#fff;cursor:pointer;min-height:56px}
+button:disabled{background:#a9b8b2;cursor:not-allowed}
+.msg{margin-top:10px;text-align:center;font-size:14px;color:var(--mute);min-height:20px}
+.msg.err{color:var(--err)}
+.done{text-align:center;padding:36px 20px}
+.done .big{font-size:56px;font-weight:900;color:var(--main);line-height:1}
+.done p{margin:10px 0}
+.link{background:none;color:var(--main);text-decoration:underline;font-size:15px;padding:8px;min-height:44px}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1714;--card:#18231f;--ink:#e7efec;--mute:#9fb0aa;--line:#2c3a35;--main:#3f9c7d;--mint:#24493d;--soft:#1d2d27}input{background:#101a16}.who.bad{background:#3a1d1b;color:#ffb4ab}}
+</style>
+</head>
+<body>
+<header><small>2026학년도 3학년</small><h1>졸업가운 사이즈 조사</h1></header>
+<main>
+  <form id="f" autocomplete="off">
+    <div class="card">
+      <h2><b>1</b>반과 번호를 입력하세요</h2>
+      <div class="row">
+        <div><label for="cls">반</label><input id="cls" type="number" inputmode="numeric" min="1" max="10" placeholder="반"></div>
+        <div><label for="num">번호</label><input id="num" type="number" inputmode="numeric" min="1" max="40" placeholder="번호"></div>
+      </div>
+      <div id="who" class="who">반과 번호를 입력하면 이름이 나타납니다.</div>
+    </div>
+    <div class="card">
+      <h2><b>2</b>사이즈를 선택하세요</h2>
+      <div class="sizes" id="sizes"></div>
+      <details>
+        <summary>사이즈 기준표 보기 (기본형, 단위 cm)</summary>
+        <table><thead><tr><th>사이즈</th><th>추천키</th><th>총 기장</th><th>어깨너비</th><th>소매길이</th></tr></thead><tbody id="chart"></tbody></table>
+      </details>
+    </div>
+    <button id="go" type="submit" disabled>제출하기</button>
+    <div id="msg" class="msg"></div>
+  </form>
+  <div id="done" class="card done" hidden>
+    <p id="dName"></p>
+    <div class="big" id="dSize"></div>
+    <p id="dNote"></p>
+    <button class="link" id="again" type="button">다른 응답 하기</button>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+{
+const SIZES=[["XXS","139-146",98,37,48.5],["XS","147-154",105,36.5,52],["S","155-162",112,40,55],["M","163-170",121,41.5,59],["L","171-178",127,42,60.5],["XL","179-186",133,42,64.5],["2XL","187-194",140,42,67],["3XL","195-202",146,42,70],["4XL","203-210",152,42,73]];
+const $=id=>document.getElementById(id);
+const cls=$('cls'),num=$('num'),who=$('who'),go=$('go'),msg=$('msg');
+let found=null,seq=0,timer;
+const api=body=>fetch(window.API_URL,{method:'POST',body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('서버 응답 오류 ('+r.status+')');return r.json()});
+
+$('sizes').innerHTML=SIZES.map(s=>`<label class="sz"><input type="radio" name="size" value="${s[0]}"><span><strong>${s[0]}</strong><em>키 ${s[1]}</em></span></label>`).join('');
+$('chart').innerHTML=SIZES.map(s=>`<tr data-s="${s[0]}"><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td>${s[4]}</td></tr>`).join('');
+
+const size=()=>{const r=document.querySelector('input[name=size]:checked');return r?r.value:''};
+const update=()=>{go.disabled=!(found&&size());document.querySelectorAll('#chart tr').forEach(t=>t.classList.toggle('on',t.dataset.s===size()))};
+const show=(cl,html)=>{who.className='who '+cl;who.innerHTML=html};
+
+function lookup(){
+  found=null;update();
+  const c=parseInt(cls.value,10),n=parseInt(num.value,10);
+  if(!c||!n){show('','반과 번호를 입력하면 이름이 나타납니다.');return}
+  if(c<1||c>10){show('bad','반은 1~10 사이로 입력하세요.');return}
+  show('','이름을 찾는 중…');
+  const my=++seq;
+  api({action:'lookup',cls:c,num:n}).then(r=>{
+    if(my!==seq)return;
+    if(r.error)throw new Error(r.error);
+    if(!r.ok){show('bad',`${c}반 ${n}번 학생이 명렬표에 없습니다.<br>반과 번호를 다시 확인하세요.`);return}
+    found={c,n,name:r.name};
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=r.name;
+    show('ok','');who.append(`${c}반 ${n}번`,nm,r.answered?'이미 응답했습니다. 다시 제출하면 수정됩니다.':'본인 이름이 맞는지 확인하세요.');
+    update();
+  }).catch(()=>{if(my===seq)show('bad','이름을 불러오지 못했습니다. 잠시 후 다시 시도하세요.')});
+}
+[cls,num].forEach(el=>el.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(lookup,250)}));
+$('sizes').addEventListener('change',update);
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!found||!size())return;
+  go.disabled=true;go.textContent='제출 중…';msg.className='msg';msg.textContent='';
+  api({action:'submit',cls:found.c,num:found.n,size:size()}).then(r=>{
+    if(!r.ok)throw new Error(r.error||'제출에 실패했습니다.');
+    $('dName').textContent=`${found.c}반 ${found.n}번 ${r.name}`;
+    $('dSize').textContent=r.size;
+    $('dNote').textContent=r.updated?'응답이 수정되었습니다.':'제출이 완료되었습니다. 감사합니다!';
+    $('f').hidden=true;$('done').hidden=false;go.textContent='제출하기';
+  }).catch(err=>{
+    go.textContent='제출하기';update();msg.className='msg err';msg.textContent=(err&&err.message)||'제출에 실패했습니다. 다시 시도하세요.';
+  });
+});
+$('again').addEventListener('click',()=>{
+  $('f').reset();found=null;show('','반과 번호를 입력하면 이름이 나타납니다.');update();
+  $('done').hidden=true;$('f').hidden=false;cls.focus();
+});
+}
+</script>
+</body>
+</html>
